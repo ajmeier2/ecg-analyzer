@@ -1,7 +1,11 @@
 # ECG Analyzer
 
 Find candidate heartbeats in a single ECG lead and measure the time between them.
-The detector runs locally in Python using NumPy and SciPy.
+Read a CSV or WFDB record and export beat times, RR intervals and a JSON summary.
+Everything runs locally in Python with NumPy and SciPy.
+
+For education and signal processing only. The tool cannot diagnose a rhythm
+or distinguish normal beats from ectopic beats.
 
 ## Try it
 
@@ -12,7 +16,7 @@ git clone https://github.com/ajmeier2/ecg-analyzer.git
 cd ecg-analyzer
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
+python -m pip install .
 ecg-analyzer demo
 ```
 
@@ -52,7 +56,7 @@ ecg-analyzer analyze recording.csv --column "Lead II" --fs 360
 
 `--json` writes a summary to the terminal. `--beats` writes a separate table.
 Output files must be new. Time starts at zero at the first input sample.
-Each interval ends at the beat on its row, so the first two interval fields are empty.
+Each interval ends at the beat on its row, so the first row has no RR or rate.
 
 ```csv
 sample,time_s,rr_ms,bpm
@@ -68,14 +72,31 @@ Install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html) reade
 The second command downloads and scores record 100 (about 2 MB).
 
 ```sh
-python -m pip install -e ".[wfdb]"
+python -m pip install ".[wfdb]"
 python -m benchmarks.mitdb --download --records 100
 ecg-analyzer wfdb data/mitdb/100 --channel 0 --json
 ```
 
 Channels start at zero. The header provides the sampling rate. The analyzer
 doesn't read reference annotations or send your files to a server.
-The separate [benchmark](benchmarks/README.md) uses annotations for scoring.
+The separate benchmark uses annotations for scoring.
+
+## How well does it locate beats?
+
+The benchmark uses the first channel of each MIT-BIH recording, including paced
+recordings. Each detection can match one annotated beat within ±150 ms.
+
+| Recordings | Matched | Missed | Extra | Sensitivity | Precision | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 23 development | 47,533 | 114 | 87 | 99.76% | 99.82% | 99.79% |
+| 25 held out | 61,342 | 505 | 110 | 99.18% | 99.82% | 99.50% |
+| All 48 | 108,875 | 619 | 197 | 99.43% | 99.82% | 99.63% |
+
+Performance varied. Record 208 alone accounted for 167 missed beats.
+The scores describe beat timing on this dataset. They don't establish
+clinical accuracy or the reliability of variability estimates.
+
+[Reproduce the benchmark](benchmarks/README.md) · [Per-record results](benchmarks/results.csv)
 
 ## Python API
 
@@ -96,14 +117,21 @@ print(result.summary())        # 25 beats, 75 bpm, 40 ms raw RR RMSSD
 
 ## How to interpret the output
 
-The detector finds bursts of energy in a filtered signal and refines the timing
-at a nearby voltage extremum. Mean rate is 60,000 divided by mean RR in milliseconds.
-SD uses the sample standard deviation. RMSSD is the root mean square of differences
-between successive intervals. Undefined statistics are returned as `None`.
+The [detector](ecg_analyzer/core.py) looks for bursts of energy in the 6–22 Hz
+band. It uses a 90 ms window and adjusts its threshold to the local signal.
+It then searches within 80 ms of each candidate for the largest absolute
+deflection in a wider 2–35 Hz band. This also works with inverted leads.
+Forward and backward filtering requires the recording to be available offline.
 
-This is an educational signal-processing tool. It cannot diagnose a rhythm,
-distinguish normal from ectopic beats or guarantee reliable detections in noise.
-All intervals are included. Extra and missed beats can distort the results.
+RR is the elapsed time between successive detected peaks. Mean rate is 60,000
+divided by mean RR in milliseconds. SD uses the sample standard deviation.
+RMSSD is the root mean square of differences between successive RR intervals.
+Undefined statistics appear as `n/a` in text, `null` in JSON and `None` in Python.
+
+The tool uses **all** detected intervals, including unusually short or long ones.
+It can miss closely spaced beats, count artifacts or choose a different part
+of a complex when its shape changes. [Extra or missed beats can distort RMSSD](https://pmc.ncbi.nlm.nih.gov/articles/PMC9157524/).
+Inspect the original trace before interpreting the numbers.
 
 ## Tests
 

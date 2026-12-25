@@ -5,7 +5,7 @@ about 94 MB. The downloader checks each header, signal and annotation file
 against PhysioNet's SHA-256 manifest, including files it reuses.
 
 ```sh
-python -m pip install -e ".[wfdb]"
+python -m pip install ".[wfdb]"
 python -m benchmarks.mitdb --download --records 100
 python -m benchmarks.mitdb --download --csv my-results.csv
 ```
@@ -13,6 +13,20 @@ python -m benchmarks.mitdb --download --csv my-results.csv
 If the files are already on disk, omit `--download` for offline use. The
 default folder is `data/mitdb`. Use `--data PATH` to point to another
 directory with the same filename layout. Choose a new output filename each time.
+
+## Recorded run
+
+The [results table](results.csv) was produced at
+[`db7ba61`](https://github.com/ajmeier2/ecg-analyzer/commit/db7ba614d2eaff22604e6d7d7f827bb4217b373f)
+with Python 3.13.5, NumPy 2.5.5, SciPy 1.18.1 and WFDB 4.3.1. A clean install
+with Python 3.9.6, NumPy 2.0.2, SciPy 1.13.1 and WFDB 4.3.1 reproduced the CSV
+byte for byte.
+
+Across all 109,494 reference beats, there were 108,875 matches, 619 misses
+and 197 extra detections. For matched pairs the median absolute timing error
+was 2.78 ms and the 95th percentile was 11.11 ms. Errors were concentrated
+in a few recordings. Record 208 had the lowest F1 (97.06%) with 167 missed
+beats. Record 207 had the most extra detections (79).
 
 ## Protocol
 
@@ -22,7 +36,7 @@ directory with the same filename layout. Choose a new output filename each time.
   channel has cleaner beats. Include all 48 records, including paced recordings.
 - Development used the 23 records numbered 100–124. The 25 records
   numbered 200–234 were reserved for evaluation after fixing the detector.
-  These groups come from the same database and are not an external validation.
+  Both groups come from the same database, so this is an internal evaluation.
   See [the record list](mitdb.py) for the exact split.
 - Detect peaks from the signal before loading the `.atr` reference.
   Keep the [WFDB beat codes](https://physionet.org/physiotools/wpg/wpg_36.htm),
@@ -49,8 +63,7 @@ A matched pair is a true positive (TP). An extra detection is a false positive
 
 Group scores pool beat counts and matched timing errors across the selected
 records. Scores range from 0 to 1 in the CSV. Blank fields indicate undefined
-metrics. This measures beat localization, not rhythm classification, variability
-accuracy or clinical safety.
+metrics. The benchmark measures beat localization only.
 
 ## Data credit
 

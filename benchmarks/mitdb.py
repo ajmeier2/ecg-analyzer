@@ -113,7 +113,7 @@ def main() -> None:
     try:
         import wfdb  # noqa: F401
     except ImportError:
-        parser.error('Install the WFDB reader with python -m pip install -e ".[wfdb]".')
+        parser.error('Install the WFDB reader with python -m pip install ".[wfdb]".')
 
     scores = {}
     rows = []
