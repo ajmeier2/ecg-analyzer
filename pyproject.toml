@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecg-analyzer"
+version = "0.1.0"
+description = "Single-lead ECG beat detection and raw RR interval analysis"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.23", "scipy>=1.10"]
+
+[project.urls]
+Repository = "https://github.com/ajmeier2/ecg-analyzer"
+
+[tool.setuptools]
+packages = ["ecg_analyzer"]
+
+[tool.ruff]
+line-length = 96

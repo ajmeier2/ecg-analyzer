@@ -1,0 +1,21 @@
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+# Recordings, downloaded datasets and analysis output stay local.
+/data/
+/output/
+*.dat
+*.hea
+*.atr
+*.edf
+*.mat
+*.csv
+*.tsv
+*.json
+!benchmarks/results.csv
