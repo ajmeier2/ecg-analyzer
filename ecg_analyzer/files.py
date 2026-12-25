@@ -64,6 +64,24 @@ def read_csv(
     return np.asarray(samples), rate
 
 
+def read_wfdb(path: Path, channel: int = 0) -> tuple[np.ndarray, float]:
+    """Read one channel of a local WFDB record, without loading beat labels."""
+    try:
+        import wfdb
+    except ImportError as error:
+        raise ValueError(
+            'Install WFDB support with python -m pip install ".[wfdb]".'
+        ) from error
+    if path.suffix in {".hea", ".dat"}:
+        path = path.with_suffix("")
+    name = str(path)
+    header = wfdb.rdheader(name)
+    if not 0 <= channel < header.n_sig:
+        raise ValueError(f"Channel must be between 0 and {header.n_sig - 1}.")
+    record = wfdb.rdrecord(name, channels=[channel])
+    return record.p_signal[:, 0], float(record.fs)
+
+
 def write_signal(path: Path, samples: np.ndarray, fs: float) -> None:
     """Write the synthetic example in the same format the CLI accepts."""
     with path.open("x", encoding="utf-8", newline="") as file:

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .core import Analysis, analyze
 from .demo import DEMO_FS, demo_signal
-from .files import read_csv, write_beats, write_signal
+from .files import read_csv, read_wfdb, write_beats, write_signal
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -34,6 +34,11 @@ def _parser() -> argparse.ArgumentParser:
     timing.add_argument("--fs", type=float, metavar="HZ", help="known uniform sampling rate")
     timing.add_argument(
         "--time-column", metavar="NAME", help="infer rate from timestamps in seconds"
+    )
+    wfdb_input = commands.add_parser("wfdb", parents=[output], help="read a local WFDB record")
+    wfdb_input.add_argument("record", type=Path, help="record name or .hea file")
+    wfdb_input.add_argument(
+        "--channel", type=int, default=0, help="zero-based channel (default: 0)"
     )
     return main
 
@@ -74,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "demo":
             samples, _ = demo_signal()
             fs = DEMO_FS
+        elif args.command == "wfdb":
+            samples, fs = read_wfdb(args.record, args.channel)
         else:
             samples, fs = read_csv(
                 args.file, args.column, fs=args.fs, time_column=args.time_column

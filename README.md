@@ -61,6 +61,20 @@ sample,time_s,rr_ms,bpm
 490,1.960000000,800.000000,75.000000
 ```
 
+## Analyze a local WFDB recording
+
+Install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html) reader.
+Keep the header and signal file together. For example, if you have
+`data/mitdb/100.hea` and `data/mitdb/100.dat`, run
+
+```sh
+python -m pip install -e ".[wfdb]"
+ecg-analyzer wfdb data/mitdb/100 --channel 0 --json
+```
+
+Channels start at zero. The header provides the sampling rate. The analyzer
+doesn't read reference annotations or send your files to a server.
+
 ## Python API
 
 ```python
