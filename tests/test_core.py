@@ -63,6 +63,13 @@ class DetectorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 analyze(x, 250)
 
+    def test_unrecorded_edges_raise_a_warning(self):
+        x, _ = demo_signal()
+        for y in (np.r_[np.zeros(5000), x], np.r_[x, np.zeros(5000)]):
+            result = analyze(y, DEMO_FS)
+            self.assertIn("start or end", result.warnings[0])
+            self.assertEqual(result.summary()["mean_bpm"], 75)
+
     def test_warn_about_a_gap_without_inventing_beats(self):
         x, _ = demo_signal()
         x[1900:3000] = 0

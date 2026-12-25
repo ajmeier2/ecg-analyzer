@@ -24,14 +24,22 @@ def _number(text: str, column: str, line: int) -> float:
 def _timestamp_rate(times: list[float]) -> float:
     if len(times) < 2:
         raise ValueError("At least two timestamps are required.")
+    span = times[-1] - times[0]
+    if not math.isfinite(span):
+        raise ValueError("Timestamp range is too large.")
     dt = np.diff(times)
     if np.any(dt <= 0):
         raise ValueError("Timestamps must increase strictly, in seconds.")
-    period = (times[-1] - times[0]) / (len(times) - 1)
+    period = span / (len(times) - 1)
     if not np.allclose(dt, period, rtol=0.05, atol=1e-10):
         raise ValueError("Timestamps are uneven. Check for dropped samples or timing jitter.")
-    # Rounding avoids turning e.g. 100 Hz into 99.99999999999999 Hz.
-    return round(1 / period, 8)
+    # Subtracting Unix timestamps can move an exact 100 Hz record just
+    # outside the supported range. Snap within one part per million only.
+    rate = (len(times) - 1) / span
+    if not math.isfinite(rate):
+        raise ValueError("Timestamp spacing is too small.")
+    nearest = round(rate)
+    return float(nearest) if math.isclose(rate, nearest, rel_tol=1e-6) else rate
 
 
 def read_csv(
@@ -75,10 +83,15 @@ def read_wfdb(path: Path, channel: int = 0) -> tuple[np.ndarray, float]:
     if path.suffix in {".hea", ".dat"}:
         path = path.with_suffix("")
     name = str(path)
-    header = wfdb.rdheader(name)
-    if not 0 <= channel < header.n_sig:
-        raise ValueError(f"Channel must be between 0 and {header.n_sig - 1}.")
-    record = wfdb.rdrecord(name, channels=[channel])
+    try:
+        header = wfdb.rdheader(name)
+        if not 0 <= channel < header.n_sig:
+            raise ValueError(f"Channel must be between 0 and {header.n_sig - 1}.")
+        record = wfdb.rdrecord(name, channels=[channel])
+    except (IndexError, EOFError) as error:
+        raise ValueError(
+            f"Incomplete WFDB record {name}. Check the header and signal files."
+        ) from error
     return record.p_signal[:, 0], float(record.fs)
 
 

@@ -119,9 +119,14 @@ def analyze(samples, fs: float) -> Analysis:
     warnings = []
     if len(peaks) < 3:
         warnings.append("Fewer than three beats detected. Check the signal and sample rate.")
-    if len(peaks) >= 3:
+    else:
         intervals = np.diff(peaks)
-        if intervals.max() > 2 * np.median(intervals):
+        limit = 2 * np.median(intervals)
+        if max(peaks[0], len(x) - 1 - peaks[-1]) > limit:
+            warnings.append(
+                "Long gap at the start or end. The rate covers only the first to last detection."
+            )
+        if intervals.max() > limit:
             warnings.append(
                 "Long gap between detections. Inspect the trace before using RR statistics."
             )

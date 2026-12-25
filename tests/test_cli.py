@@ -62,6 +62,20 @@ class CommandTests(unittest.TestCase):
         self.assertIsNone(stats["mean_bpm"])
         self.assertTrue(stats["warnings"])
 
+    def test_short_unix_timestamp_recordings_preserve_nominal_rate(self):
+        for rate in (100, 360, 500, 2000):
+            with self.subTest(rate=rate):
+                rows = (f"{1700000000 + i / rate},0\n" for i in range(2 * rate))
+                self.signal.write_text("t,ecg\n" + "".join(rows))
+                data = self.invoke("analyze", self.signal, "--time-column", "t", "--json")
+                self.assertEqual(json.loads(data)["sample_rate_hz"], rate)
+
+    def test_genuine_fractional_rate_is_not_rounded_to_integer(self):
+        rows = (f"{i / 250.5},0\n" for i in range(600))
+        self.signal.write_text("t,ecg\n" + "".join(rows))
+        stats = json.loads(self.invoke("analyze", self.signal, "--time-column", "t", "--json"))
+        self.assertAlmostEqual(stats["sample_rate_hz"], 250.5)
+
     def test_bad_clock(self):
         for times, message in [
             ("0,0\n0.1,0\n0.1,0\n", "increase"),

@@ -41,5 +41,6 @@ def download(directory: Path, records: list[str]) -> None:
             if hashlib.sha256(data).hexdigest() != hashes[name]:
                 raise ValueError(f"Checksum mismatch for {path}. Inspect the file and retry.")
             if not existing:
-                path.write_bytes(data)
+                with path.open("xb") as output:
+                    output.write(data)
         print(f"Verified {record}", flush=True)

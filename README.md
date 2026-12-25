@@ -47,7 +47,7 @@ Supply exactly one timing option.
 
 | Option | Meaning |
 | --- | --- |
-| `--time-column time_s` | Infer the rate from timestamps in seconds. Reject non-increasing times or steps more than 5% from the average. |
+| `--time-column time_s` | Infer the rate from timestamps in seconds, including Unix timestamps. Reject non-increasing times or steps more than 5% from the average. |
 | `--fs 250` | Treat consecutive rows as evenly spaced at 250 Hz. This ignores any timestamp column and cannot detect dropped rows. |
 
 ```sh
@@ -107,9 +107,9 @@ from ecg_analyzer.demo import demo_signal
 samples, known_peaks = demo_signal()
 result = analyze(samples, fs=250)
 
-print(result.peaks[:5])       # [100 290 490 700 900]
-print(result.rr_ms[:4])       # [760. 800. 840. 800.]
-print(result.summary())        # 25 beats, 75 bpm, 40 ms raw RR RMSSD
+print(result.peaks[:5])  # [100 290 490 700 900]
+print(result.rr_ms[:4])  # [760. 800. 840. 800.]
+print(result.summary())  # 25 beats, 75 bpm, 40 ms raw RR RMSSD
 ```
 
 `analyze` accepts one uniformly sampled lead of at least two seconds, sampled at
@@ -124,7 +124,10 @@ deflection in a wider 2–35 Hz band. This also works with inverted leads.
 Forward and backward filtering requires the recording to be available offline.
 
 RR is the elapsed time between successive detected peaks. Mean rate is 60,000
-divided by mean RR in milliseconds. SD uses the sample standard deviation.
+divided by mean RR in milliseconds, spanning the first detection through the last.
+Gaps longer than twice the median RR raise a warning, including at the edges
+of a recording. These warnings cannot catch every signal problem.
+SD uses the sample standard deviation.
 RMSSD is the root mean square of differences between successive RR intervals.
 Undefined statistics appear as `n/a` in text, `null` in JSON and `None` in Python.
 
