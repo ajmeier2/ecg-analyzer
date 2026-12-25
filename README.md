@@ -63,17 +63,19 @@ sample,time_s,rr_ms,bpm
 
 ## Analyze a local WFDB recording
 
+Try a recording from the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/).
 Install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html) reader.
-Keep the header and signal file together. For example, if you have
-`data/mitdb/100.hea` and `data/mitdb/100.dat`, run
+The second command downloads and scores record 100 (about 2 MB).
 
 ```sh
 python -m pip install -e ".[wfdb]"
+python -m benchmarks.mitdb --download --records 100
 ecg-analyzer wfdb data/mitdb/100 --channel 0 --json
 ```
 
 Channels start at zero. The header provides the sampling rate. The analyzer
 doesn't read reference annotations or send your files to a server.
+The separate [benchmark](benchmarks/README.md) uses annotations for scoring.
 
 ## Python API
 
@@ -103,4 +105,8 @@ This is an educational signal-processing tool. It cannot diagnose a rhythm,
 distinguish normal from ectopic beats or guarantee reliable detections in noise.
 All intervals are included. Extra and missed beats can distort the results.
 
-Run the offline tests with `python -m unittest discover -v`.
+## Tests
+
+Run `python -m unittest discover -v` from the repository root. Tests use
+synthetic signals and temporary files, so they work offline. Install the
+`wfdb` extra to include the two-channel file test.
