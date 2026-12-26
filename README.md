@@ -9,18 +9,18 @@ or distinguish normal beats from ectopic beats.
 
 ## Try it
 
-Use Python 3.9 or newer. On macOS or Linux, run
+Use Python 3.9 or newer. Install the [0.1.0 release](https://github.com/ajmeier2/ecg-analyzer/releases/tag/v0.1.0)
+in a virtual environment. On macOS or Linux, run
 
 ```sh
-git clone https://github.com/ajmeier2/ecg-analyzer.git
-cd ecg-analyzer
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install .
+python -m pip install "https://github.com/ajmeier2/ecg-analyzer/releases/download/v0.1.0/ecg_analyzer-0.1.0-py3-none-any.whl"
 ecg-analyzer demo
 ```
 
-On Windows PowerShell, use `py -m venv .venv` and activate with `.venv\Scripts\Activate.ps1`.
+On Windows PowerShell, use `py -m venv .venv` and activate with `.venv\Scripts\Activate.ps1`
+before running the same install and demo commands.
 The demo runs offline and generates a 20-second synthetic ECG with known beat times.
 
 ```text
@@ -67,11 +67,17 @@ sample,time_s,rr_ms,bpm
 
 ## Analyze a local WFDB recording
 
+If you already have a local record, run `python -m pip install "wfdb>=4.1,<5"`,
+then `ecg-analyzer wfdb path/to/record --channel 0 --json`.
+
 Try a recording from the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/).
-Install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html) reader.
-The second command downloads and scores record 100 (about 2 MB).
+The download and scoring scripts live in the source repository. The commands
+below install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html)
+reader and download record 100 (about 2 MB).
 
 ```sh
+git clone --branch v0.1.0 https://github.com/ajmeier2/ecg-analyzer.git
+cd ecg-analyzer
 python -m pip install ".[wfdb]"
 python -m benchmarks.mitdb --download --records 100
 ecg-analyzer wfdb data/mitdb/100 --channel 0 --json
@@ -92,11 +98,16 @@ recordings. Each detection can match one annotated beat within ±150 ms.
 | 25 held out | 61,342 | 505 | 110 | 99.18% | 99.82% | 99.50% |
 | All 48 | 108,875 | 619 | 197 | 99.43% | 99.82% | 99.63% |
 
-Performance varied. Record 208 alone accounted for 167 missed beats.
-The scores describe beat timing on this dataset. They don't establish
-clinical accuracy or the reliability of variability estimates.
+Record 208 alone accounted for 167 missed beats. On the 25 held-out
+recordings, WFDB GQRS scored 99.55% F1 and WFDB XQRS scored 99.17%.
+All three detectors saw the same channel and used the same scoring rules.
 
-[Reproduce the benchmark](https://github.com/ajmeier2/ecg-analyzer/tree/main/benchmarks) · [Per-record results](https://github.com/ajmeier2/ecg-analyzer/blob/main/benchmarks/results.csv)
+**Noise matters.** On two recordings with added electrode motion, ECG
+Analyzer's F1 fell from 96.16% at 12 dB to 38.18% at −6 dB. The scores
+describe beat timing on these datasets. They don't establish clinical
+accuracy or the reliability of variability estimates.
+
+[Methods and results](https://github.com/ajmeier2/ecg-analyzer/tree/main/benchmarks) · [Detector comparison](https://github.com/ajmeier2/ecg-analyzer/blob/main/benchmarks/comparison.csv) · [Noise test](https://github.com/ajmeier2/ecg-analyzer/blob/main/benchmarks/noise.csv)
 
 ## Python API
 
@@ -150,4 +161,5 @@ use the demo or identify a public recording by its record ID and time range.
 Keep private recordings and identifying details out of public issues.
 
 The code uses the [MIT license](https://github.com/ajmeier2/ecg-analyzer/blob/main/LICENSE).
-The benchmark datasets have their own licenses.
+If you use it in research, [cite the software](https://github.com/ajmeier2/ecg-analyzer/blob/main/CITATION.cff)
+and credit the datasets separately. The benchmark datasets have their own licenses.

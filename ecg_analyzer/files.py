@@ -78,7 +78,7 @@ def read_wfdb(path: Path, channel: int = 0) -> tuple[np.ndarray, float]:
         import wfdb
     except ImportError as error:
         raise ValueError(
-            'Install WFDB support with python -m pip install ".[wfdb]".'
+            'Install WFDB support with python -m pip install "wfdb>=4.1,<5".'
         ) from error
     if path.suffix in {".hea", ".dat"}:
         path = path.with_suffix("")

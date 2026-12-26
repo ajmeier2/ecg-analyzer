@@ -20,7 +20,7 @@ class WfdbTests(unittest.TestCase):
     def test_optional_dependency_message(self):
         with (
             patch.dict(sys.modules, {"wfdb": None}),
-            self.assertRaisesRegex(ValueError, "pip install"),
+            self.assertRaisesRegex(ValueError, 'pip install "wfdb>=4.1,<5"'),
         ):
             read_wfdb(Path("test"))
 

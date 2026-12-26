@@ -2,6 +2,8 @@
 
 The CLI and build metadata both use `__version__` in
 `ecg_analyzer/__init__.py`. Use a new version for every published release.
+Update the release links in `README.md` and the version, date and URL in
+`CITATION.cff` in the same change.
 
 ## Build and check the files
 

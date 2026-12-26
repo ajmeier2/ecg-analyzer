@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use ECG Analyzer, cite the version you ran and any datasets you used."
+type: software
+title: "ECG Analyzer"
+authors:
+  - name: "ajmeier2"
+    website: "https://github.com/ajmeier2"
+version: "0.1.0"
+date-released: "2026-12-26"
+repository-code: "https://github.com/ajmeier2/ecg-analyzer"
+url: "https://github.com/ajmeier2/ecg-analyzer/releases/tag/v0.1.0"
+license: MIT
+keywords:
+  - ECG
+  - QRS detection
+  - RR intervals
+  - signal processing

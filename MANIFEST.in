@@ -1,5 +1,5 @@
-include CONTRIBUTING.md
-include benchmarks/README.md benchmarks/results.csv
+include CONTRIBUTING.md CITATION.cff
+include benchmarks/README.md benchmarks/results.csv benchmarks/comparison.csv benchmarks/noise.csv
 recursive-include benchmarks *.py
 recursive-include tests *.py
 prune data

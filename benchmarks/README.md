@@ -45,7 +45,43 @@ in which point on the QRS complex each algorithm marks.
   (SNR). This stress test reuses two signals and cannot establish
   performance on a new population.
 
-## Recorded run
+## Comparison results
+
+Run with [benchmark code at 65e0a1d](https://github.com/ajmeier2/ecg-analyzer/commit/65e0a1df629407d8b117b0a51df4d050196ea8a5),
+Python 3.13.5, NumPy 2.5.5, SciPy 1.18.1 and WFDB 4.3.1. The
+[full comparison](comparison.csv) includes every record and pooled counts.
+The ECG Analyzer rows reproduce the original [single-detector results](results.csv).
+
+| Detector | F1, 23 development | F1, 25 held out | F1, all 48 | Missed, all | Extra, all |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ECG Analyzer | 99.79% | 99.50% | 99.63% | 619 | 197 |
+| WFDB XQRS | 99.36% | 99.17% | 99.25% | 872 | 768 |
+| WFDB GQRS | 99.60% | 99.55% | 99.57% | 140 | 800 |
+
+On the 25 held-out records, GQRS missed 88 beats and produced 465 extra
+detections. ECG Analyzer missed 505 and produced 110 extra detections.
+These different error patterns can yield similar F1 scores.
+
+### Added electrode motion
+
+Each row below covers the same 1,856 reference beats from two source
+records. Lower SNR means stronger noise. The [noise results](noise.csv)
+also give counts and timing errors per record and detector.
+
+| SNR | ECG Analyzer F1 | XQRS F1 | GQRS F1 |
+| ---: | ---: | ---: | ---: |
+| 24 dB | 100.00% | 99.95% | 98.51% |
+| 18 dB | 99.95% | 99.95% | 89.25% |
+| 12 dB | 96.16% | 96.45% | 77.14% |
+| 6 dB | 83.78% | 82.06% | 65.92% |
+| 0 dB | 54.68% | 68.38% | 57.43% |
+| −6 dB | 38.18% | 56.36% | 52.34% |
+
+At −6 dB, ECG Analyzer missed 1,179 reference beats and produced 1,013
+extra detections. Even a plausible total beat count can hide large errors
+in the individual intervals. No single SNR value here defines a safe cutoff.
+
+## Original single-detector run
 
 The [results table](results.csv) was produced at
 [`db7ba61`](https://github.com/ajmeier2/ecg-analyzer/commit/db7ba614d2eaff22604e6d7d7f827bb4217b373f)
