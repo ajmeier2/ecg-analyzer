@@ -57,9 +57,9 @@ enter the GitHub release tag and leave **Upload to PyPI** unchecked for a
 verification run. It checks the release files against `SHA256SUMS.txt` and
 runs Twine's metadata checks. Inspect the results before uploading.
 
-For the first upload, sign in to the intended owner's
-[PyPI publishing settings](https://pypi.org/manage/account/publishing/) and
-add a GitHub [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
+The [PyPI project](https://pypi.org/project/ecg-analyzer/) uses GitHub Trusted
+Publishing. The publisher was configured for the first release. If these
+settings change, update the publisher on the existing project before uploading.
 
 | Field | Value |
 | --- | --- |
@@ -69,9 +69,8 @@ add a GitHub [pending publisher](https://docs.pypi.org/trusted-publishers/creati
 | Workflow | `publish-pypi.yml` |
 | Environment | `pypi` |
 
-Registration alone does not reserve the package name. Check that the name
-is still available or that the project is already yours. The workflow uses
-short-lived credentials. Keep passwords and API tokens out of the repository.
+The workflow uses short-lived credentials. Keep passwords and API tokens out
+of the repository.
 
 To upload, run the workflow again for the same tag with **Upload to PyPI**
 checked. Confirm the file hashes on PyPI, then test a version-pinned install

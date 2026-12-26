@@ -9,13 +9,13 @@ or distinguish normal beats from ectopic beats.
 
 ## Try it
 
-Use Python 3.9 or newer. Install the [0.1.0 release](https://github.com/ajmeier2/ecg-analyzer/releases/tag/v0.1.0)
+Use Python 3.9 or newer. Install [ECG Analyzer from PyPI](https://pypi.org/project/ecg-analyzer/)
 in a virtual environment. On macOS or Linux, run
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "https://github.com/ajmeier2/ecg-analyzer/releases/download/v0.1.0/ecg_analyzer-0.1.0-py3-none-any.whl"
+python -m pip install ecg-analyzer
 ecg-analyzer demo
 ```
 
@@ -67,13 +67,18 @@ sample,time_s,rr_ms,bpm
 
 ## Analyze a local WFDB recording
 
-If you already have a local record, run `python -m pip install "wfdb>=4.1,<5"`,
-then `ecg-analyzer wfdb path/to/record --channel 0 --json`.
+For an existing recording, install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html)
+reader and give the command the path to the record.
 
-Try a recording from the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/).
-The download and scoring scripts live in the source repository. The commands
-below install the optional [WFDB](https://wfdb.readthedocs.io/en/latest/io.html)
-reader and download record 100 (about 2 MB).
+```sh
+python -m pip install "ecg-analyzer[wfdb]"
+ecg-analyzer wfdb path/to/record --channel 0 --json
+```
+
+To try a public example, use the download and scoring scripts from the
+[0.1.0 release](https://github.com/ajmeier2/ecg-analyzer/releases/tag/v0.1.0).
+The commands below fetch record 100 (about 2 MB) from the
+[MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/).
 
 ```sh
 git clone --branch v0.1.0 https://github.com/ajmeier2/ecg-analyzer.git
