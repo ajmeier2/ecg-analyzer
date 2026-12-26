@@ -14,6 +14,37 @@ If the files are already on disk, omit `--download` for offline use. The
 default folder is `data/mitdb`. Use `--data PATH` to point to another
 directory with the same filename layout. Choose a new output filename each time.
 
+## Compare three detectors
+
+```sh
+python -m benchmarks.compare mitdb --download --csv my-comparison.csv
+python -m benchmarks.compare nstdb --download --csv my-noise.csv
+```
+
+Both commands run ECG Analyzer and the Python implementations of
+[WFDB XQRS and GQRS](https://wfdb.readthedocs.io/en/latest/processing.html).
+Each gets a fresh copy of the entire first channel in physical units and
+the same sampling rate. Use the default detector parameters, including
+XQRS learning. Keep each implementation's returned sample locations, with
+no shift, postprocessing or external calibration. Read reference labels
+only after all three detectors finish. Timing offsets can reflect differences
+in which point on the QRS complex each algorithm marks.
+
+- `mitdb` uses the full recordings and the protocol below. The development
+  split describes ECG Analyzer only. It says nothing about the data that
+  informed the WFDB implementations.
+- `nstdb` uses the 12 ECG recordings in the [MIT-BIH Noise Stress Test Database](https://physionet.org/content/nstdb/1.0.0/).
+  It downloads about 25 MB to `data/nstdb`. These are repeated versions of
+  development records 118 and 119 with six levels of electrode motion noise.
+  Skip the three noise-only files. Score each noisy interval separately,
+  starting at minutes 5, 9, 13, 17, 21, 25 and 29. Keep two minutes per
+  interval, truncating the last one at the recording end. Include the start
+  and exclude the end for both reference beats and detections. A detection
+  in a clean segment cannot match a reference beat in a noisy segment.
+  Pool the two source records separately for each signal-to-noise ratio
+  (SNR). This stress test reuses two signals and cannot establish
+  performance on a new population.
+
 ## Recorded run
 
 The [results table](results.csv) was produced at
@@ -41,7 +72,7 @@ beats. Record 207 had the most extra detections (79).
 - Detect peaks from the signal before loading the `.atr` reference.
   Keep the [WFDB beat codes](https://physionet.org/physiotools/wpg/wpg_36.htm),
   including unclassifiable beats. Ignore rhythm changes, noise flags, flutter
-  waves and other non-beat markers. No time segments are removed.
+  waves and other non-beat markers. Use every time segment in `mitdb`.
 - Compare locations in sample order. Match each detection to the first
   unmatched eligible reference within **±150 ms** (54 samples, inclusive).
   Consume both. If they cannot match, advance past the earlier one.
@@ -68,6 +99,12 @@ metrics. The benchmark measures beat localization only.
 ## Data credit
 
 Moody GB, Mark RG. [MIT-BIH Arrhythmia Database, version 1.0.0](https://doi.org/10.13026/C2F305).
-PhysioNet, 2005. Data licensed under the [Open Data Commons Attribution License v1.0](https://opendatacommons.org/licenses/by/1-0/).
+PhysioNet, 2005.
+
+Moody GB, Muldrow WE, Mark RG. A noise stress test for arrhythmia detectors.
+Computers in Cardiology. 1984, 11, 381–384.
+[MIT-BIH Noise Stress Test Database, version 1.0.0](https://doi.org/10.13026/C2HS3T).
+
+Both datasets use the [Open Data Commons Attribution License v1.0](https://opendatacommons.org/licenses/by/1-0/).
 [PhysioNet platform citation](https://doi.org/10.1038/s44360-026-00096-z).
 Recordings and reference annotations are downloaded separately.

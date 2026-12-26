@@ -19,3 +19,5 @@ dist/
 *.tsv
 *.json
 !benchmarks/results.csv
+!benchmarks/comparison.csv
+!benchmarks/noise.csv

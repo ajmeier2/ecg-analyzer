@@ -62,7 +62,7 @@ class DownloadTests(unittest.TestCase):
         payload = b"test"
         digest = hashlib.sha256(payload).hexdigest()
         manifest = "".join(f"{digest} 100.{ext}\n" for ext in ("hea", "dat", "atr")).encode()
-        fetch.side_effect = lambda key: manifest if key == "SHA256SUMS.txt" else payload
+        fetch.side_effect = lambda db, key: manifest if key == "SHA256SUMS.txt" else payload
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             directory = Path(root)
             download(directory, ["100"])
@@ -74,3 +74,16 @@ class DownloadTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Checksum"):
                 download(directory, ["100"])
             self.assertEqual(path.read_bytes(), b"other")
+
+    @patch("benchmarks.download.fetch")
+    def test_rejects_unrelated_records_before_downloading(self, fetch):
+        for database, record in [
+            ("other", "100"),
+            ("mitdb", "../100"),
+            ("mitdb", "１１８"),
+            ("nstdb", "118e03"),
+            ("nstdb", "em"),
+        ]:
+            with self.subTest(database=database, record=record), self.assertRaises(ValueError):
+                download(Path("unused"), [record], database=database)
+        fetch.assert_not_called()

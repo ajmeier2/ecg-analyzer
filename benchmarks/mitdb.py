@@ -80,21 +80,34 @@ def pool(scores: list[Score]) -> Score:
     )
 
 
-def evaluate(path: Path) -> Score:
+def read_reference(path: Path) -> np.ndarray:
     import wfdb
 
+    annotations = wfdb.rdann(str(path), "atr")
+    return annotations.sample[np.isin(annotations.symbol, list(BEAT_LABELS))]
+
+
+def evaluate(path: Path) -> Score:
     samples, fs = read_wfdb(path, channel=0)
     detected = analyze(samples, fs).peaks
-    annotations = wfdb.rdann(str(path), "atr")
-    reference = annotations.sample[np.isin(annotations.symbol, list(BEAT_LABELS))]
-    return match(reference, detected, fs)
+    return match(read_reference(path), detected, fs)
+
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    with path.open("x", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(
+                {k: round(v, 6) if isinstance(v, float) else v for k, v in row.items()}
+            )
 
 
 def _report(label: str, score: Score) -> dict:
     row = {"record": label, **score.metrics()}
     f1 = f"{row['f1']:.3%}" if row["f1"] is not None else "n/a"
     print(f"{label:>5}   TP {row['tp']:6}   FP {row['fp']:4}   FN {row['fn']:4}   F1 {f1}")
-    return {k: round(v, 6) if isinstance(v, float) else v for k, v in row.items()}
+    return row
 
 
 def main() -> None:
@@ -130,10 +143,7 @@ def main() -> None:
                     rows.append(_report(group + "xx", pool(subset)))
             rows.append(_report("all", pool(list(scores.values()))))
         if args.csv:
-            with args.csv.open("x", newline="", encoding="utf-8") as output:
-                writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
-                writer.writeheader()
-                writer.writerows(rows)
+            write_csv(args.csv, rows)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
