@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a change to analysis, file support or documentation.
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow without including personal or medical information.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What would a useful result look like?
+      description: A sample command and expected output using synthetic data would help.
+    validations:
+      required: true

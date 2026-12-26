@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible error or unexpected detection.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use the synthetic demo or cite a public dataset by record ID.
+        Keep personal recordings, identifying information and medical questions out of the issue.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce this?
+      description: Include the command or small code example. For a public record, give the database version, record ID, channel and time range.
+      placeholder: ecg-analyzer demo --json
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Remove private paths and usernames from errors before posting.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: ECG Analyzer version, Python version and operating system
+      description: Run ecg-analyzer --version and python --version.
+    validations:
+      required: true

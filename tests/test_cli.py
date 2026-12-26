@@ -6,6 +6,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
+from ecg_analyzer import __version__
 from ecg_analyzer.cli import main
 
 
@@ -29,6 +30,13 @@ class CommandTests(unittest.TestCase):
             main(list(map(str, args)))
         self.assertEqual(raised.exception.code, 2)
         self.assertRegex(err.getvalue(), pattern)
+
+    def test_version_matches_python_api(self):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit) as raised:
+            main(["--version"])
+        self.assertEqual(raised.exception.code, 0)
+        self.assertEqual(out.getvalue().strip(), f"ecg-analyzer {__version__}")
 
     def test_round_trip_demo(self):
         expected = self.invoke("demo", "--json", "--save-signal", self.signal)

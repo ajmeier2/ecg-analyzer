@@ -33,6 +33,7 @@ jobs:
       - name: Check installed commands outside the source tree
         working-directory: ${{ runner.temp }}
         run: |
+          test "$(ecg-analyzer --version)" = "ecg-analyzer $(python -c 'from importlib.metadata import version; print(version("ecg-analyzer"))')"
           ecg-analyzer demo --save-signal signal.csv --json > expected.json
           python -m ecg_analyzer analyze signal.csv --time-column time_s --beats beats.csv --json > actual.json
           diff expected.json actual.json

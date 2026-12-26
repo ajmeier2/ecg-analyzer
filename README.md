@@ -96,7 +96,7 @@ Performance varied. Record 208 alone accounted for 167 missed beats.
 The scores describe beat timing on this dataset. They don't establish
 clinical accuracy or the reliability of variability estimates.
 
-[Reproduce the benchmark](benchmarks/README.md) · [Per-record results](benchmarks/results.csv)
+[Reproduce the benchmark](https://github.com/ajmeier2/ecg-analyzer/tree/main/benchmarks) · [Per-record results](https://github.com/ajmeier2/ecg-analyzer/blob/main/benchmarks/results.csv)
 
 ## Python API
 
@@ -117,7 +117,7 @@ print(result.summary())  # 25 beats, 75 bpm, 40 ms raw RR RMSSD
 
 ## How to interpret the output
 
-The [detector](ecg_analyzer/core.py) looks for bursts of energy in the 6–22 Hz
+The [detector](https://github.com/ajmeier2/ecg-analyzer/blob/main/ecg_analyzer/core.py) looks for bursts of energy in the 6–22 Hz
 band. It uses a 90 ms window and adjusts its threshold to the local signal.
 It then searches within 80 ms of each candidate for the largest absolute
 deflection in a wider 2–35 Hz band. This also works with inverted leads.
@@ -141,3 +141,13 @@ Inspect the original trace before interpreting the numbers.
 Run `python -m unittest discover -v` from the repository root. Tests use
 synthetic signals and temporary files, so they work offline. Install the
 `wfdb` extra to include the two-channel file test.
+
+## Contribute
+
+See the [contribution guide](https://github.com/ajmeier2/ecg-analyzer/blob/main/CONTRIBUTING.md)
+for setup and testing. To [report a problem](https://github.com/ajmeier2/ecg-analyzer/issues/new/choose),
+use the demo or identify a public recording by its record ID and time range.
+Keep private recordings and identifying details out of public issues.
+
+The code uses the [MIT license](https://github.com/ajmeier2/ecg-analyzer/blob/main/LICENSE).
+The benchmark datasets have their own licenses.

@@ -7,6 +7,7 @@ import csv
 import json
 from pathlib import Path
 
+from . import __version__
 from .core import Analysis, analyze
 from .demo import DEMO_FS, demo_signal
 from .files import read_csv, read_wfdb, write_beats, write_signal
@@ -17,6 +18,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="ecg-analyzer",
         description="Measure beat timing in one ECG lead. Educational use only.",
     )
+    main.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     output = argparse.ArgumentParser(add_help=False)
     output.add_argument("--json", action="store_true", help="print a JSON summary")
     output.add_argument("--beats", type=Path, metavar="FILE", help="export detections as CSV")
